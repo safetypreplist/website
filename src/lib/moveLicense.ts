@@ -176,6 +176,15 @@ export function describeSummary(summary: TransferBackupSummary) {
     summary.customCount ? plural(summary.customCount, "custom item") : "",
     summary.contactCount ? plural(summary.contactCount, "contact") : "",
     summary.importedCount ? plural(summary.importedCount, "imported list") : "",
+    summary.hasProfile &&
+    !summary.progressCount &&
+    !summary.customCount &&
+    !summary.contactCount &&
+    !summary.importedCount
+      ? "your profile and settings"
+      : summary.hasProfile
+        ? "profile"
+        : "",
   ].filter(Boolean);
   return parts.length ? parts.join(", ") : "your profile and settings";
 }

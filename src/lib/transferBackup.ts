@@ -38,6 +38,7 @@ export type TransferBackupSummary = {
   customCount: number;
   contactCount: number;
   importedCount: number;
+  hasProfile: boolean;
   exportedAt: string;
 };
 
@@ -73,6 +74,7 @@ export function summarizeTransferBackup(payload: TransferBackupPayload): Transfe
     customCount: payload.customItems.length,
     contactCount: payload.contacts.length,
     importedCount: payload.importedLists.length,
+    hasProfile: profileHasContent(payload.localProfile) || Boolean(payload.preferredState?.trim()) || Boolean(payload.prepLane?.trim()),
     exportedAt: payload.exportedAt,
   };
 }
@@ -161,13 +163,29 @@ export async function downloadTransferBackupFile(payload?: TransferBackupPayload
   return summarizeTransferBackup(data);
 }
 
+function profileHasContent(profile: LocalProfile | null | undefined) {
+  if (!profile) return false;
+  return Boolean(
+    profile.firstName?.trim() ||
+      profile.lastName?.trim() ||
+      profile.displayName?.trim() ||
+      profile.email?.trim() ||
+      profile.avatarDataUrl ||
+      profile.location?.place,
+  );
+}
+
+/** True when a Move backup would carry anything worth restoring on the new device. */
 export async function hasLocalPersonalData() {
   const payload = await buildTransferBackup();
   return (
     payload.progress.length > 0 ||
     payload.customItems.length > 0 ||
     payload.contacts.length > 0 ||
-    payload.importedLists.length > 0
+    payload.importedLists.length > 0 ||
+    profileHasContent(payload.localProfile) ||
+    Boolean(payload.preferredState?.trim()) ||
+    Boolean(payload.prepLane?.trim())
   );
 }
 
